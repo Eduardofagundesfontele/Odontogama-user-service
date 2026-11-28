@@ -1,6 +1,5 @@
-package com.odontogama.odontogama_auth_service.application.UseCase;
+package com.odontogama.auth.application.usecase;
 
-import com.odontogama.auth.application.usecase.FindAllUsersUseCase;
 import com.odontogama.auth.domain.model.User;
 import com.odontogama.auth.domain.model.UserRole;
 import com.odontogama.auth.domain.repository.UserRepository;
@@ -40,7 +39,7 @@ public class FindAllUsersUseCaseTest {
         User user = User.create(
                 "Eduardo@gmail.com",
                 "123456789",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         Page<User> page = new PageImpl<>(List.of(user));

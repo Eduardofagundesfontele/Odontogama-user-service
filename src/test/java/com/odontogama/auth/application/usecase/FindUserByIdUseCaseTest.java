@@ -1,6 +1,5 @@
-package com.odontogama.odontogama_auth_service.application.UseCase;
+package com.odontogama.auth.application.usecase;
 
-import com.odontogama.auth.application.usecase.DeleteUserUseCase;
 import com.odontogama.auth.domain.exception.UserErrorCode;
 import com.odontogama.auth.domain.exception.UserException;
 import com.odontogama.auth.domain.model.User;
@@ -14,63 +13,61 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class DeleteUserUseCaseTest {
+public class FindUserByIdUseCaseTest {
     @Mock
-    private UserRepository userRepository;
+    UserRepository userRepository;
 
     @InjectMocks
-    private DeleteUserUseCase deleteUserUseCase;
+    FindUserByIdUseCase findUserByIdUseCase;
 
     @Test
-    void shouldDeactivateUserWhenUserExists(){
-        //arrange
+    void shouldReturnUserWhenIdExists(){
+        // Arrange
         Long userId = 1L;
 
         User user = User.create(
-                "eduardo@email.com",
+                "eduardo@gmail.com",
                 "Senha123!",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         when(userRepository.findById(userId))
                 .thenReturn(Optional.of(user));
 
         //Act
-        deleteUserUseCase.execute(userId);
+        User result = findUserByIdUseCase.execute(userId);
 
         //Assert
-        assertFalse(user.getActive());
+        assertEquals(user,result);
 
         verify(userRepository).findById(userId);
-        verify(userRepository).save(user);
     }
 
     @Test
-    void shouldThrowExceptionWhenUserDoesNotExist() {
+    void shouldThrowUserExceptionWhenIdDoesNotExist(){
 
-        // Arrange
+        //Arrange
         Long userId = 1L;
 
-        when(userRepository.findById(userId))
+        when (userRepository.findById(userId))
                 .thenReturn(Optional.empty());
 
-        // Act
-
+        //Act
         UserException exception = assertThrows(
                 UserException.class,
-                () -> deleteUserUseCase.execute(userId)
+                ()->findUserByIdUseCase.execute(userId)
         );
-        // Assert
-        assertEquals(UserErrorCode.USER_NOT_FOUND, exception.getErrorCode());
 
+        //Assert
+        assertEquals(UserErrorCode.USER_NOT_FOUND,exception.getErrorCode());
         verify(userRepository).findById(userId);
-        verify(userRepository, never()).save(any());
-    }
 
+    }
 
 }
