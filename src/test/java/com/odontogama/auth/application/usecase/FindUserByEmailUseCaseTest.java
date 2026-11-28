@@ -37,7 +37,7 @@ public class FindUserByEmailUseCaseTest {
         User user = User.create(
                 email,
                 "Senha123!",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         when(userRepository.findByEmail(email))

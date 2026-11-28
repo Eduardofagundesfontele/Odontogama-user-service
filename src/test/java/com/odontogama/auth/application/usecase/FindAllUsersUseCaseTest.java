@@ -39,7 +39,7 @@ public class FindAllUsersUseCaseTest {
         User user = User.create(
                 "Eduardo@gmail.com",
                 "123456789",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         Page<User> page = new PageImpl<>(List.of(user));

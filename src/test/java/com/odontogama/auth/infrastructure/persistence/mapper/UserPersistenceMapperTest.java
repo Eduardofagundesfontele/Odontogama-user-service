@@ -28,7 +28,7 @@ public class UserPersistenceMapperTest {
         @DisplayName("should map all fields from User to UserEntity")
         void shouldMapUserToEntity(){
             //arrange
-            User user = User.reconstruct(USER_ID,EMAIL,PASSWORD, UserRole.PATIENT,false,CREATED_AT,UPDATED_AT);
+            User user = User.reconstruct(USER_ID,EMAIL,PASSWORD, UserRole.PROFESSIONAL,false,CREATED_AT,UPDATED_AT);
 
             //act
             UserEntity entity = mapper.toEntity(user);
@@ -37,7 +37,7 @@ public class UserPersistenceMapperTest {
             assertThat(entity.getId()).isEqualTo(USER_ID);
             assertThat(user.getEmail()).isEqualTo(EMAIL);
             assertThat(user.getPassword()).isEqualTo(PASSWORD);
-            assertThat(user.getRole()).isEqualTo(UserRole.PATIENT);
+            assertThat(user.getRole()).isEqualTo(UserRole.PROFESSIONAL);
             assertThat(user.getActive()).isFalse();
             assertThat(user.getCreatedAt()).isEqualTo(CREATED_AT);
             assertThat(user.getUpdatedAt()).isEqualTo(UPDATED_AT);
@@ -60,7 +60,7 @@ public class UserPersistenceMapperTest {
                     .id(USER_ID)
                     .email(EMAIL)
                     .password(PASSWORD)
-                    .role(UserRole.PATIENT)
+                    .role(UserRole.PROFESSIONAL)
                     .active(false)
                     .createdAt(CREATED_AT)
                     .updatedAt(UPDATED_AT)
@@ -73,7 +73,7 @@ public class UserPersistenceMapperTest {
             assertThat(user.getId()).isEqualTo(USER_ID);
             assertThat(user.getEmail()).isEqualTo(EMAIL);
             assertThat(user.getPassword()).isEqualTo(PASSWORD);
-            assertThat(user.getRole()).isEqualTo(UserRole.PATIENT);
+            assertThat(user.getRole()).isEqualTo(UserRole.PROFESSIONAL);
             assertThat(user.getActive()).isFalse();
             assertThat(user.getCreatedAt()).isEqualTo(CREATED_AT);
             assertThat(user.getUpdatedAt()).isEqualTo(UPDATED_AT);

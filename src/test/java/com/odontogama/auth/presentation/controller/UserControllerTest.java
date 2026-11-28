@@ -75,10 +75,12 @@ public class UserControllerTest {
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 1, 15, 10, 30, 45);
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 2, 20, 14, 15, 30);
 
+
     private static final String VALID_BODY = """
             {
                 "email": "teste@email.com",
-                "password": "Senha123!"
+                "password": "Senha123!",
+                "role": "PROFESSIONAL"
             }
             """;
 
@@ -118,7 +120,7 @@ public class UserControllerTest {
         response = new UserResponse(
                 USER_ID,
                 EMAIL,
-                UserRole.PATIENT,
+                UserRole.PROFESSIONAL,
                 true,
                 CREATED_AT,
                 UPDATED_AT);
@@ -133,7 +135,7 @@ public class UserControllerTest {
         @DisplayName("should return 201 and the created user")
         void shouldCreateUser() throws Exception {
             // arrange
-            when(createUserUseCase.execute(EMAIL, PASSWORD))
+            when(createUserUseCase.execute(EMAIL, PASSWORD,UserRole.PROFESSIONAL))
                     .thenReturn(user);
 
             when(mapper.toResponse(user))
@@ -150,10 +152,10 @@ public class UserControllerTest {
                     .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                     .andExpect(jsonPath("$.id").value(USER_ID))
                     .andExpect(jsonPath("$.email").value(EMAIL))
-                    .andExpect(jsonPath("$.role").value("PATIENT"))
+                    .andExpect(jsonPath("$.role").value("PROFESSIONAL"))
                     .andExpect(jsonPath("$.active").value(true));
 
-            verify(createUserUseCase).execute(EMAIL, PASSWORD);
+            verify(createUserUseCase).execute(EMAIL, PASSWORD,UserRole.PROFESSIONAL);
 
 
         }
@@ -169,7 +171,7 @@ public class UserControllerTest {
             //assert
             result.andExpect(status().isBadRequest());
 
-            verify(createUserUseCase, never()).execute(any(), any());
+            verify(createUserUseCase, never()).execute(any(), any(),any());
         }
 
         @Test
@@ -183,7 +185,7 @@ public class UserControllerTest {
             // assert
             result.andExpect(status().isBadRequest());
 
-            verify(createUserUseCase, never()).execute(any(), any());
+            verify(createUserUseCase, never()).execute(any(), any(),any());
         }
     }
 
@@ -197,7 +199,7 @@ public class UserControllerTest {
         // assert
         result.andExpect(status().isBadRequest());
 
-        verify(createUserUseCase, never()).execute(any(), any());
+        verify(createUserUseCase, never()).execute(any(), any(),any());
     }
 
     @Nested
@@ -214,14 +216,14 @@ public class UserControllerTest {
 
             // act
             ResultActions result = mockMvc.perform(get("/users/{id}", USER_ID)
-                    .principal(authAs(EMAIL, "PATIENT")));
+                    .principal(authAs(EMAIL, "PROFESSIONAL")));
 
             // assert
             result.andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value
                             (UserControllerTest.USER_ID))
                     .andExpect(jsonPath("$.email").value(EMAIL))
-                    .andExpect(jsonPath("$.role").value("PATIENT"));
+                    .andExpect(jsonPath("$.role").value("PROFESSIONAL"));
         }
 
         @Test
@@ -249,7 +251,7 @@ public class UserControllerTest {
 
             //act
             ResultActions result = mockMvc.perform(get("/users/{id}", USER_ID)
-                    .principal(authAs("outro@gmail.com", "PATIENT")));
+                    .principal(authAs("outro@gmail.com", "PROFESSIONAL")));
 
             //assert
             result.andExpect(status().isForbidden());
@@ -406,7 +408,7 @@ public class UserControllerTest {
             UserResponse userResponse = new UserResponse(
                     USER_ID,
                     NEW_EMAIL,
-                    UserRole.PATIENT,
+                    UserRole.PROFESSIONAL,
                     true,
                     CREATED_AT,
                     UPDATED_AT);
@@ -420,7 +422,7 @@ public class UserControllerTest {
             ResultActions resultActions = mockMvc.perform(put("/users/{id}", USER_ID)
                     .contentType(APPLICATION_JSON)
                     .content(UPDATE_BODY)
-                    .principal(authAs(EMAIL, "PATIENT")));
+                    .principal(authAs(EMAIL, "PROFESSIONAL")));
 
             //assert
             resultActions.andExpect(status().isOk())
@@ -453,7 +455,7 @@ public class UserControllerTest {
             ResultActions resultActions = mockMvc.perform(put("/users/{id}", NON_EXISTENT_ID)
                     .contentType(APPLICATION_JSON)
                     .content(UPDATE_BODY)
-                    .principal(authAs(EMAIL, "PATIENT")));
+                    .principal(authAs(EMAIL, "PROFESSIONAL")));
 
             // assert
             resultActions.andExpect(status().isNotFound());
@@ -472,7 +474,7 @@ public class UserControllerTest {
             ResultActions resultActions = mockMvc.perform(put("/users/{id}", USER_ID)
                     .content(UPDATE_BODY)
                     .contentType(APPLICATION_JSON)
-                    .principal(authAs("outro@gmail.com", "PATIENT")));
+                    .principal(authAs("outro@gmail.com", "PROFESSIONAL")));
 
             //Assert
             resultActions.andExpect(status().isForbidden());

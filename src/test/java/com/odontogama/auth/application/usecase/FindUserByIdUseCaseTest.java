@@ -34,7 +34,7 @@ public class FindUserByIdUseCaseTest {
         User user = User.create(
                 "eduardo@gmail.com",
                 "Senha123!",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         when(userRepository.findById(userId))

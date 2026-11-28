@@ -33,7 +33,7 @@ public class DeleteUserUseCaseTest {
         User user = User.create(
                 "eduardo@email.com",
                 "Senha123!",
-                UserRole.PATIENT
+                UserRole.PROFESSIONAL
         );
 
         when(userRepository.findById(userId))

@@ -16,7 +16,7 @@ public class CreateUserUseCase {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public User execute(String email,String password){
+    public User execute(String email,String password,UserRole userRole){
 
         if (userRepository.existsByEmail(email)){
             throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
@@ -27,7 +27,7 @@ public class CreateUserUseCase {
         User user = User.create(
                 email,
                 encodedPassword,
-                UserRole.PATIENT);
+                userRole);
 
         return userRepository.save(user);
     }

@@ -48,7 +48,7 @@ class CreateUserUseCaseTest {
 		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
 
 		//act
-		createUserUseCase.execute(email, password);
+		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
 
 		//assert
 		verify(userRepository).save(userCaptor.capture());
@@ -73,7 +73,7 @@ class CreateUserUseCaseTest {
 		// Act
 		UserException exception = assertThrows(
 				UserException.class,
-				() -> createUserUseCase.execute(email, password)
+				() -> createUserUseCase.execute(email, password,UserRole.PROFESSIONAL)
 		);
 
 		// Assert
@@ -91,13 +91,14 @@ class CreateUserUseCaseTest {
 		String email = "eduardo@email.com";
 		String password = "Senha123!";
 
+
 		when(userRepository.existsByEmail(email))
 				.thenReturn(false);
 
 		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
 
 		// Act
-		createUserUseCase.execute(email, password);
+		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
 
 
 		// Assert
@@ -109,7 +110,7 @@ class CreateUserUseCaseTest {
 	}
 
 	@Test
-	void shouldCreateUserAsPatient(){
+	void shouldSaveUserWithGivenRole(){
 		// Arrange
 		String email = "eduardo@email.com";
 		String password = "Senha123!";
@@ -120,14 +121,14 @@ class CreateUserUseCaseTest {
 		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
 
 		// Act
-		createUserUseCase.execute(email, password);
+		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
 
 		// Assert
 		verify(userRepository).save(userCaptor.capture());
 
 		User savedUser = userCaptor.getValue();
 
-		assertEquals(UserRole.PATIENT, savedUser.getRole());
+		assertEquals(UserRole.PROFESSIONAL, savedUser.getRole());
 	}
 
 
