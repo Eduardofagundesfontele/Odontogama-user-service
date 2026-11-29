@@ -25,6 +25,11 @@ public class LoginUseCase {
                throw  new UserException(UserErrorCode.INVALID_CREDENTIALS
                );
            }
+
+        if (!user.getActive()) {
+            throw new UserException(UserErrorCode.USER_INACTIVE);
+        }
+
         return  jwtService.generateToken(user);
     }
 }
