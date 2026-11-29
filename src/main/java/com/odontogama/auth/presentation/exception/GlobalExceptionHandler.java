@@ -159,6 +159,9 @@ public class GlobalExceptionHandler {
 
             case ACCESS_DENIED ->
                 HttpStatus.FORBIDDEN;
+
+            case USER_INACTIVE ->
+                    HttpStatus.FORBIDDEN;
         };
     }
 }

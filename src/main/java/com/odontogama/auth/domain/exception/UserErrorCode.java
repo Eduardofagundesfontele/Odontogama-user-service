@@ -8,7 +8,8 @@ public enum UserErrorCode {
     INVALID_PASSWORD("USER_004", "password is invalid"),
     EMAIL_ALREADY_EXISTS("USER_005", "email already exists"),
     INVALID_CREDENTIALS("USER_006","invalid email or password"),
-    ACCESS_DENIED("USER_007","access denied");
+    ACCESS_DENIED("USER_007","access denied"),
+    USER_INACTIVE("USER_008", "user is inactive");
 
     private final String code;
     private final String message;
