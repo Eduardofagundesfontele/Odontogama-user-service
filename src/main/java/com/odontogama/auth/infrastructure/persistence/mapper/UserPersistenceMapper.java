@@ -17,6 +17,6 @@ public interface UserPersistenceMapper {
 
     default User toDomain(UserEntity entity){
         if (entity == null) return null;
-        return User.reconstruct(entity.getId(),entity.getEmail(),entity.getPassword(),entity.getRole(),entity.getActive(),entity.getCreatedAt(),entity.getUpdatedAt());
+        return User.reconstruct(entity.getId(),entity.getEmail(), entity.getName(), entity.getCro(),entity.getPassword(),entity.getRole(),entity.getActive(),entity.getCreatedAt(),entity.getUpdatedAt());
     }
 }

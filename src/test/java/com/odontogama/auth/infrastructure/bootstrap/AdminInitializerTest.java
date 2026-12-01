@@ -25,7 +25,8 @@ public class AdminInitializerTest {
     void setUp() {
         adminInitializer = new AdminInitializer(
                 createUserUseCase, userRepository,
-                "admin@odontogama.com", "senha12345");
+                "admin@odontogama.com", "paula",
+                "senha12345");
     }
 
     @Test
@@ -38,7 +39,8 @@ public class AdminInitializerTest {
         adminInitializer.run(null);
 
         //Assert
-        verify(createUserUseCase).execute("admin@odontogama.com","senha12345", UserRole.ADMIN);
+        verify(createUserUseCase).execute("admin@odontogama.com","paula",
+                null,"senha12345", UserRole.ADMIN);
     }
 
     @Test
@@ -51,6 +53,6 @@ public class AdminInitializerTest {
         adminInitializer.run(null);
 
         //Assert
-        verify(createUserUseCase,never()).execute(any(),any(),any());
+        verify(createUserUseCase,never()).execute(any(),any(),any(),any(),any());
     }
 }

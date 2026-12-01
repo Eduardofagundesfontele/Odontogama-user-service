@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(UserException.class)
-    public ResponseEntity<ErrorResponse> handleUserException(UserException exception, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleUserException(UserException exception, HttpServletRequest request) {
 
         HttpStatus status = resolveStatus(exception.getErrorCode());
 
@@ -43,16 +43,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse>  handleValidationException(
+    public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException exception,
             HttpServletRequest request
-    ){
+    ) {
 
         List<ErrorResponse.FieldError> errors = exception
                 .getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map((FieldError error) -> new ErrorResponse.FieldError(error.getField(),error.getDefaultMessage()))
+                .map((FieldError error) -> new ErrorResponse.FieldError(error.getField(), error.getDefaultMessage()))
                 .toList();
 
         ErrorResponse response = new ErrorResponse(
@@ -62,13 +62,14 @@ public class GlobalExceptionHandler {
                 "Validation failed",
                 request.getRequestURI(),
                 errors
-                );
+        );
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
 
     }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException exception, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException exception, HttpServletRequest request) {
 
         ErrorResponse response = new ErrorResponse(
                 Instant.now(),
@@ -85,7 +86,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
-    public ResponseEntity<ErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException exception,  HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleMissingRequestParameter(MissingServletRequestParameterException exception, HttpServletRequest request) {
         ErrorResponse response = new ErrorResponse(
                 Instant.now(),
                 HttpStatus.BAD_REQUEST.value(),
@@ -100,25 +101,25 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException exception, HttpServletRequest request){
-               ErrorResponse response = new ErrorResponse(
-                       Instant.now(),
-                       HttpStatus.BAD_REQUEST.value(),
-                       "INVALID_PARAMETER",
-                       "Parameter'" + exception.getName() + "' Has an invalid formt",
-                       request.getRequestURI(),
-                       null
-               );
-               return ResponseEntity
-                       .status(HttpStatus.BAD_REQUEST)
-                       .body(response);
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException exception, HttpServletRequest request) {
+        ErrorResponse response = new ErrorResponse(
+                Instant.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "INVALID_PARAMETER",
+                "Parameter'" + exception.getName() + "' Has an invalid formt",
+                request.getRequestURI(),
+                null
+        );
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpectedException(
             Exception exception,
             HttpServletRequest request
-    ){
+    ) {
 
         log.error(
                 "Unexpected error while processing request: {}",
@@ -143,22 +144,21 @@ public class GlobalExceptionHandler {
 
         return switch (errorCode) {
 
-            case USER_NOT_FOUND ->
-                    HttpStatus.NOT_FOUND;
+            case USER_NOT_FOUND -> HttpStatus.NOT_FOUND;
 
-            case EMAIL_ALREADY_EXISTS ->
-                    HttpStatus.CONFLICT;
+            case EMAIL_ALREADY_EXISTS,
+                 CRO_ALREADY_EXISTS -> HttpStatus.CONFLICT;
 
             case INVALID_NAME,
                  INVALID_EMAIL,
-                 INVALID_PASSWORD ->
-                    HttpStatus.BAD_REQUEST;
+                 INVALID_PASSWORD,
+                 INVALID_CRO -> HttpStatus.BAD_REQUEST;
 
-            case INVALID_CREDENTIALS ->
-                HttpStatus.UNAUTHORIZED;
+            case INVALID_CREDENTIALS -> HttpStatus.UNAUTHORIZED;
 
-            case ACCESS_DENIED ->
-                HttpStatus.FORBIDDEN;
+            case ACCESS_DENIED,
+                 USER_INACTIVE
+                -> HttpStatus.FORBIDDEN;
         };
     }
 }

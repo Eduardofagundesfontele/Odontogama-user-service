@@ -35,6 +35,8 @@ public class UpdateUserUseCaseTest {
 
         User user = User.create(
                 "eduardo@gmail.com",
+                "paula",
+                "123456",
                 "Senha123!",
                 UserRole.PROFESSIONAL
         );

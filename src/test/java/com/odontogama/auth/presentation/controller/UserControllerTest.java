@@ -52,6 +52,8 @@ public class UserControllerTest {
     @Mock
     private UpdateUserUseCase updateUserUseCase;
     @Mock
+    private FindActiveProfessionalsUseCase findActiveProfessionalsUseCase;
+    @Mock
     private UserPresentationMapper mapper;
 
     @InjectMocks
@@ -70,6 +72,8 @@ public class UserControllerTest {
     private static final Long USER_ID = 1L;
     private static final Long NON_EXISTENT_ID = 999L;
     private static final String EMAIL = "teste@email.com";
+    private static final String NAME ="paula";
+    private static final String CRO = "12345";
     private static final String NEW_EMAIL = "novo@email.com";
     private static final String PASSWORD = "Senha123!";
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 1, 15, 10, 30, 45);
@@ -79,6 +83,8 @@ public class UserControllerTest {
     private static final String VALID_BODY = """
             {
                 "email": "teste@email.com",
+                 "name": "paula",
+                 "cro": "12345",
                 "password": "Senha123!",
                 "role": "PROFESSIONAL"
             }
@@ -120,6 +126,8 @@ public class UserControllerTest {
         response = new UserResponse(
                 USER_ID,
                 EMAIL,
+                NAME,
+                CRO,
                 UserRole.PROFESSIONAL,
                 true,
                 CREATED_AT,
@@ -135,7 +143,7 @@ public class UserControllerTest {
         @DisplayName("should return 201 and the created user")
         void shouldCreateUser() throws Exception {
             // arrange
-            when(createUserUseCase.execute(EMAIL, PASSWORD,UserRole.PROFESSIONAL))
+            when(createUserUseCase.execute(EMAIL,NAME,CRO, PASSWORD,UserRole.PROFESSIONAL))
                     .thenReturn(user);
 
             when(mapper.toResponse(user))
@@ -152,10 +160,12 @@ public class UserControllerTest {
                     .andExpect(content().contentTypeCompatibleWith(APPLICATION_JSON))
                     .andExpect(jsonPath("$.id").value(USER_ID))
                     .andExpect(jsonPath("$.email").value(EMAIL))
+                    .andExpect(jsonPath("$.name").value("paula"))
+                    .andExpect(jsonPath("$.cro").value("12345"))
                     .andExpect(jsonPath("$.role").value("PROFESSIONAL"))
                     .andExpect(jsonPath("$.active").value(true));
 
-            verify(createUserUseCase).execute(EMAIL, PASSWORD,UserRole.PROFESSIONAL);
+            verify(createUserUseCase).execute(EMAIL,NAME,CRO,PASSWORD,UserRole.PROFESSIONAL);
 
 
         }
@@ -171,7 +181,7 @@ public class UserControllerTest {
             //assert
             result.andExpect(status().isBadRequest());
 
-            verify(createUserUseCase, never()).execute(any(), any(),any());
+            verify(createUserUseCase, never()).execute(any(), any(),any(),any(),any());
         }
 
         @Test
@@ -185,7 +195,7 @@ public class UserControllerTest {
             // assert
             result.andExpect(status().isBadRequest());
 
-            verify(createUserUseCase, never()).execute(any(), any(),any());
+            verify(createUserUseCase, never()).execute(any(), any(),any(),any(),any());
         }
     }
 
@@ -199,7 +209,7 @@ public class UserControllerTest {
         // assert
         result.andExpect(status().isBadRequest());
 
-        verify(createUserUseCase, never()).execute(any(), any(),any());
+        verify(createUserUseCase, never()).execute(any(), any(),any(),any(),any());
     }
 
     @Nested
@@ -399,6 +409,45 @@ public class UserControllerTest {
     }
 
     @Nested
+    @DisplayName("GET /users/professionals")
+    class FindActiveProfessionals {
+
+   @Test
+   @DisplayName("should return active professionals")
+   void shouldReturnActiveProfessionals() throws Exception {
+       //Arrange
+       when(findActiveProfessionalsUseCase.execute()).thenReturn(List.of(user));
+       when(mapper.toResponse(user)).thenReturn(response);
+
+       //Act
+      ResultActions resultActions = mockMvc.perform(get("/users/professionals"));
+
+      //Arrange
+       resultActions.andExpect(status().isOk())
+               .andExpect(jsonPath("$.length()").value(1))
+               .andExpect(jsonPath("$[0].id").value(USER_ID))
+               .andExpect(jsonPath("$[0].role").value("PROFESSIONAL"));
+
+   }
+
+   @Test
+   @DisplayName("should return empty list when no professionals")
+   void shouldReturnEmptyListWhenNoProfessionals() throws Exception{
+       //Arrange
+       when(findActiveProfessionalsUseCase.execute()).thenReturn(List.of());
+
+       //Act
+       ResultActions resultActions = mockMvc.perform(get("/users/professionals"));
+
+       //Arrange
+       resultActions.andExpect(status().isOk())
+               .andExpect(jsonPath("$.length()").value(0));
+
+   }
+    }
+
+
+    @Nested
     @DisplayName("PUT /users/{id}")
     class Update {
 
@@ -408,6 +457,8 @@ public class UserControllerTest {
             UserResponse userResponse = new UserResponse(
                     USER_ID,
                     NEW_EMAIL,
+                    NAME,
+                    CRO,
                     UserRole.PROFESSIONAL,
                     true,
                     CREATED_AT,

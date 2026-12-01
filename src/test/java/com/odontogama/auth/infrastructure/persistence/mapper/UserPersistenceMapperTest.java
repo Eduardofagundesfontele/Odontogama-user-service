@@ -14,6 +14,8 @@ import java.time.LocalDateTime;
 public class UserPersistenceMapperTest {
     private static final Long USER_ID = 1L;
     private static final String EMAIL = "teste@email.com";
+    private static final String NAME = "Dra. Ana";
+    private static final String CRO = "CRO-SP 12345";
     private static final String PASSWORD = "Senha123!";
     private static final LocalDateTime CREATED_AT = LocalDateTime.of(2026, 1, 15, 10, 30, 45);
     private static final LocalDateTime UPDATED_AT = LocalDateTime.of(2026, 2, 20, 14, 15, 30);
@@ -28,7 +30,7 @@ public class UserPersistenceMapperTest {
         @DisplayName("should map all fields from User to UserEntity")
         void shouldMapUserToEntity(){
             //arrange
-            User user = User.reconstruct(USER_ID,EMAIL,PASSWORD, UserRole.PROFESSIONAL,false,CREATED_AT,UPDATED_AT);
+            User user = User.reconstruct(USER_ID,EMAIL,NAME, CRO, PASSWORD, UserRole.PROFESSIONAL,false,CREATED_AT,UPDATED_AT);
 
             //act
             UserEntity entity = mapper.toEntity(user);
@@ -36,6 +38,8 @@ public class UserPersistenceMapperTest {
             //assert
             assertThat(entity.getId()).isEqualTo(USER_ID);
             assertThat(user.getEmail()).isEqualTo(EMAIL);
+            assertThat(entity.getName()).isEqualTo(NAME);
+            assertThat(entity.getCro()).isEqualTo(CRO);
             assertThat(user.getPassword()).isEqualTo(PASSWORD);
             assertThat(user.getRole()).isEqualTo(UserRole.PROFESSIONAL);
             assertThat(user.getActive()).isFalse();
@@ -54,11 +58,15 @@ public class UserPersistenceMapperTest {
     @Nested
     @DisplayName("toDomain")
     class ToDomain{
+        @Test
+        @DisplayName("should map entity to domain")
         void shouldMapEntityToDomain(){
             // arrange
             UserEntity entity = UserEntity.builder()
                     .id(USER_ID)
                     .email(EMAIL)
+                    .name(NAME)
+                    .cro(CRO)
                     .password(PASSWORD)
                     .role(UserRole.PROFESSIONAL)
                     .active(false)

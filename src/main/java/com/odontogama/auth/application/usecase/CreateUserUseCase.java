@@ -16,16 +16,22 @@ public class CreateUserUseCase {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public User execute(String email,String password,UserRole userRole){
+    public User execute(String email,String name, String cro,String password,UserRole userRole){
 
         if (userRepository.existsByEmail(email)){
             throw new UserException(UserErrorCode.EMAIL_ALREADY_EXISTS);
         }
+        if (cro != null && userRepository.existsByCro(cro)){
+            throw new UserException(UserErrorCode.CRO_ALREADY_EXISTS);
+        }
+
 
         String encodedPassword = passwordEncoder.encode(password);
 
         User user = User.create(
                 email,
+                name,
+                cro,
                 encodedPassword,
                 userRole);
 

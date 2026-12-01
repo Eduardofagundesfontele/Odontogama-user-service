@@ -35,20 +35,21 @@ class CreateUserUseCaseTest {
 
 	@Captor
 	private ArgumentCaptor<User> userCaptor;
+	private static final String EMAIL = "eduardo@email.com";
+	private static final String PASSWORD = "Senha123!";
+	private static final String NAME = "eduardo";
+	private static final String CRO = "123456";
 
 
 	@Test
 	void shouldEncodePasswordBeforeSaving(){
 		//arrange
-		String email = "eduardo@email.com";
-		String password = "Senha123!";
+		when(userRepository.existsByEmail(EMAIL)).thenReturn(false);
 
-		when(userRepository.existsByEmail(email)).thenReturn(false);
-
-		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
+		when(passwordEncoder.encode(PASSWORD)).thenReturn("encoded-password");
 
 		//act
-		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
+		createUserUseCase.execute(EMAIL,NAME,CRO, PASSWORD,UserRole.PROFESSIONAL);
 
 		//assert
 		verify(userRepository).save(userCaptor.capture());
@@ -64,41 +65,67 @@ class CreateUserUseCaseTest {
 	@Test
 	void shouldThrowExceptionWhenEmailAlreadyExists() {
        // Arrange
-		String email = "eduardo@email.com";
-		String password = "Senha123!";
-
-		when(userRepository.existsByEmail(email))
+		when(userRepository.existsByEmail(EMAIL))
 				.thenReturn(true);
 
 		// Act
 		UserException exception = assertThrows(
 				UserException.class,
-				() -> createUserUseCase.execute(email, password,UserRole.PROFESSIONAL)
-		);
+				() ->    createUserUseCase.execute(EMAIL, NAME, CRO, PASSWORD, UserRole.PROFESSIONAL));
 
 		// Assert
 		assertEquals(UserErrorCode.EMAIL_ALREADY_EXISTS,exception.getErrorCode());
 
-		verify(userRepository).existsByEmail(email);
+		verify(userRepository).existsByEmail(EMAIL);
 		verify(userRepository, never()).save(any());
 		verify(passwordEncoder,never()).encode(any());
 
 	}
 
 	@Test
-	void shouldCreateUserWhenEmailDoesNotExist(){
+	void shouldThrowExceptionWhenCroAlreadyExists() {
 		// Arrange
-		String email = "eduardo@email.com";
-		String password = "Senha123!";
-
-
-		when(userRepository.existsByEmail(email))
-				.thenReturn(false);
-
-		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
+		when(userRepository.existsByCro(CRO))
+				.thenReturn(true);
 
 		// Act
-		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
+		UserException exception = assertThrows(
+				UserException.class,
+				() ->    createUserUseCase.execute(EMAIL, NAME, CRO, PASSWORD, UserRole.PROFESSIONAL));
+
+		// Assert
+		assertEquals(UserErrorCode.CRO_ALREADY_EXISTS,exception.getErrorCode());
+
+		verify(userRepository).existsByCro(CRO);
+		verify(userRepository, never()).save(any());
+		verify(passwordEncoder,never()).encode(any());
+
+	}
+
+	@Test
+	void shouldNotCheckCroWhenAdminHasNoCro(){
+		// Arrange
+		when(passwordEncoder.encode("Senha123!")).thenReturn("encoded-password");
+
+		// Act
+		createUserUseCase.execute("a@a.com", "pedro", null, "Senha123!", UserRole.ADMIN);
+
+		// Assert
+		verify(userRepository, never()).existsByCro(any());
+	}
+
+
+	@Test
+	void shouldCreateUserWhenEmailDoesNotExist(){
+
+		when(userRepository.existsByEmail(EMAIL))
+				.thenReturn(false);
+
+		when(passwordEncoder.encode(PASSWORD)).thenReturn("encoded-password");
+
+		// Act
+		createUserUseCase.execute(EMAIL, NAME, CRO, PASSWORD, UserRole.PROFESSIONAL);
+
 
 
 		// Assert
@@ -106,22 +133,20 @@ class CreateUserUseCaseTest {
 
 		User savedUser = userCaptor.getValue();
 
-		assertEquals(email,savedUser.getEmail());
+		assertEquals(EMAIL,savedUser.getEmail());
 	}
 
 	@Test
 	void shouldSaveUserWithGivenRole(){
 		// Arrange
-		String email = "eduardo@email.com";
-		String password = "Senha123!";
-
-		when(userRepository.existsByEmail(email))
+		when(userRepository.existsByEmail(EMAIL))
 				.thenReturn(false);
 
-		when(passwordEncoder.encode(password)).thenReturn("encoded-password");
+		when(passwordEncoder.encode(PASSWORD)).thenReturn("encoded-password");
 
 		// Act
-		createUserUseCase.execute(email, password,UserRole.PROFESSIONAL);
+		createUserUseCase.execute(EMAIL, NAME, CRO, PASSWORD, UserRole.PROFESSIONAL);
+
 
 		// Assert
 		verify(userRepository).save(userCaptor.capture());

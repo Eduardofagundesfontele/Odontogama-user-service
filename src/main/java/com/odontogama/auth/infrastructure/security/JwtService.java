@@ -33,6 +33,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("role", user.getRole().name())
+                .claim("id",user.getId())
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSigningKey())
@@ -56,5 +57,11 @@ public class JwtService {
        return extractClaims(token)
                .get("role",String.class);
     }
+
+    public Long extractId(String token){
+        return extractClaims(token)
+                .get("id",Long.class);
+    }
+
 }
 
