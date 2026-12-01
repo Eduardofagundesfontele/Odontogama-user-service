@@ -18,6 +18,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 
 @RestController
 @RequestMapping("users")
@@ -30,6 +32,7 @@ public class UserController {
     private final FindAllUsersUseCase findAllUsersUseCase;
     private final DeleteUserUseCase deleteUserUseCase;
     private final UpdateUserUseCase updateUserUseCase;
+    private final FindActiveProfessionalsUseCase findActiveProfessionalsUseCase;
     private final UserPresentationMapper mapper;
 
     private void checkOwnerOrAdmin(User user, Authentication authentication) {
@@ -73,6 +76,16 @@ public class UserController {
         Page<User> users = findAllUsersUseCase.execute(pageable);
 
         Page<UserResponse> response = users.map(mapper::toResponse);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/professionals")
+    public ResponseEntity<List<UserResponse>> findActiveProfessionals() {
+        List<UserResponse> response = findActiveProfessionalsUseCase.execute()
+                .stream()
+                .map(mapper::toResponse)
+                .toList();
 
         return ResponseEntity.ok(response);
     }

@@ -52,6 +52,8 @@ public class UserControllerTest {
     @Mock
     private UpdateUserUseCase updateUserUseCase;
     @Mock
+    private FindActiveProfessionalsUseCase findActiveProfessionalsUseCase;
+    @Mock
     private UserPresentationMapper mapper;
 
     @InjectMocks
@@ -405,6 +407,45 @@ public class UserControllerTest {
 
         }
     }
+
+    @Nested
+    @DisplayName("GET /users/professionals")
+    class FindActiveProfessionals {
+
+   @Test
+   @DisplayName("should return active professionals")
+   void shouldReturnActiveProfessionals() throws Exception {
+       //Arrange
+       when(findActiveProfessionalsUseCase.execute()).thenReturn(List.of(user));
+       when(mapper.toResponse(user)).thenReturn(response);
+
+       //Act
+      ResultActions resultActions = mockMvc.perform(get("/users/professionals"));
+
+      //Arrange
+       resultActions.andExpect(status().isOk())
+               .andExpect(jsonPath("$.length()").value(1))
+               .andExpect(jsonPath("$[0].id").value(USER_ID))
+               .andExpect(jsonPath("$[0].role").value("PROFESSIONAL"));
+
+   }
+
+   @Test
+   @DisplayName("should return empty list when no professionals")
+   void shouldReturnEmptyListWhenNoProfessionals() throws Exception{
+       //Arrange
+       when(findActiveProfessionalsUseCase.execute()).thenReturn(List.of());
+
+       //Act
+       ResultActions resultActions = mockMvc.perform(get("/users/professionals"));
+
+       //Arrange
+       resultActions.andExpect(status().isOk())
+               .andExpect(jsonPath("$.length()").value(0));
+
+   }
+    }
+
 
     @Nested
     @DisplayName("PUT /users/{id}")

@@ -41,6 +41,8 @@ public class SecurityConfigTest {
     @MockitoBean
     private UpdateUserUseCase updateUserUseCase;
     @MockitoBean
+    private FindActiveProfessionalsUseCase findActiveProfessionalsUseCase;
+    @MockitoBean
     private UserPresentationMapper mapper;
     @MockitoBean
     private JwtService jwtService;

@@ -1,6 +1,7 @@
 package com.odontogama.auth.infrastructure.persistence.repository;
 
 import com.odontogama.auth.domain.model.User;
+import com.odontogama.auth.domain.model.UserRole;
 import com.odontogama.auth.domain.repository.UserRepository;
 import com.odontogama.auth.infrastructure.persistence.entity.UserEntity;
 import com.odontogama.auth.infrastructure.persistence.mapper.UserPersistenceMapper;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 @Repository
 @RequiredArgsConstructor
@@ -30,6 +32,14 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findById(Long id) {
         return repositoryJpa.findById(id)
                 .map(mapper::toDomain);
+    }
+
+    @Override
+    public List<User> findActiveProfessionals() {
+        return repositoryJpa.findByRoleAndActiveTrue(UserRole.PROFESSIONAL)
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
     @Override
