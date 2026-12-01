@@ -11,6 +11,11 @@ public record CreateUserRequest(
         @Email(message = "Invalid email")
         String email,
 
+        @NotBlank(message = "Name is required")
+        String name,
+
+        String cro,
+
         @NotBlank(message = "Password is required")
         @Size(min = 8, message = "Password must have at least 8 characters")
         String password,

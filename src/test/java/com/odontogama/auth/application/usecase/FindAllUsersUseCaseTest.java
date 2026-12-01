@@ -37,7 +37,9 @@ public class FindAllUsersUseCaseTest {
         Pageable pageable = PageRequest.of(0,10);
 
         User user = User.create(
-                "Eduardo@gmail.com",
+                "paula@gmail.com",
+                "paula",
+                "4567",
                 "123456789",
                 UserRole.PROFESSIONAL
         );

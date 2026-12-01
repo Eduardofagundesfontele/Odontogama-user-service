@@ -50,7 +50,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
 
-        User user = createUserUseCase.execute(request.email(), request.password(),request.role());
+        User user = createUserUseCase.execute(request.email(),request.name(),request.cro(),request.password(),request.role());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(mapper.toResponse(user));
