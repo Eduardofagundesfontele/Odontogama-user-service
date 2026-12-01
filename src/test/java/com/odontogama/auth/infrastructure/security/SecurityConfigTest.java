@@ -19,10 +19,11 @@ import org.springframework.test.web.servlet.ResultActions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(UserController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, JsonAccessDeniedHandler.class})
 public class SecurityConfigTest {
 
     private static final String TOKEN = "valid-token";
@@ -73,7 +74,8 @@ public class SecurityConfigTest {
         ResultActions resultActions = mockMvc.perform(get("/users").header("Authorization", "Bearer " + TOKEN));
 
         //Assert
-        resultActions.andExpect(status().isForbidden());
+        resultActions.andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("USER_007"));
         verifyNoInteractions(findAllUsersUseCase);
     }
 

@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JsonAccessDeniedHandler accessDeniedHandler;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -41,8 +42,10 @@ public class SecurityConfig {
 
         httpSecurity.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
-       httpSecurity.exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
-           response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);}));
+        httpSecurity.exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) ->
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED))
+
+                .accessDeniedHandler(accessDeniedHandler));
 
 
         return httpSecurity.build();
