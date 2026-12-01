@@ -45,6 +45,11 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public boolean existsByCro(String cro) {
+        return repositoryJpa.existsByCro(cro);
+    }
+
+    @Override
     public boolean existsByEmail(String email) {
         return repositoryJpa.existsByEmail(email);
     }

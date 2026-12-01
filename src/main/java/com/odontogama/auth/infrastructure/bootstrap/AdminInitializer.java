@@ -14,23 +14,26 @@ public class AdminInitializer implements ApplicationRunner {
     private final CreateUserUseCase createUserUseCase;
     private final UserRepository userRepository;
     private final String adminEmail;
+    private final String adminName;
     private final String adminPassword;
 
     public AdminInitializer(
             CreateUserUseCase createUserUseCase,
             UserRepository userRepository,
             @Value("${admin.email}") String adminEmail,
+            @Value("${admin.name:Administrador}") String adminName,
             @Value("${admin.password}") String adminPassword) {
 
         this.createUserUseCase = createUserUseCase;
         this.userRepository = userRepository;
         this.adminEmail = adminEmail;
+        this.adminName = adminName;
         this.adminPassword = adminPassword;
     }
     @Override
     public void run(ApplicationArguments args) throws Exception {
          if (!userRepository.existsByEmail(adminEmail)){
-            createUserUseCase.execute(adminEmail,adminPassword, UserRole.ADMIN);
+            createUserUseCase.execute(adminEmail,adminName,null,adminPassword, UserRole.ADMIN);
         }
 
     }

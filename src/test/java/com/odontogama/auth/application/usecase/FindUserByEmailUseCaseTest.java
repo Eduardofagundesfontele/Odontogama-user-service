@@ -36,6 +36,8 @@ public class FindUserByEmailUseCaseTest {
 
         User user = User.create(
                 email,
+                "paula",
+                "123456",
                 "Senha123!",
                 UserRole.PROFESSIONAL
         );

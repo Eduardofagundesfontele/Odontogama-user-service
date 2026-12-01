@@ -28,6 +28,12 @@ public class UserEntity {
     @Column(name = "email",nullable = false,unique = true,length = 254)
     private String email;
 
+    @Column(name = "name", length = 150)
+    private String name;
+
+    @Column(name = "cro", unique = true, length = 20)
+    private String cro;
+
     @Column(name = "password", nullable = false)
     private String password;
 

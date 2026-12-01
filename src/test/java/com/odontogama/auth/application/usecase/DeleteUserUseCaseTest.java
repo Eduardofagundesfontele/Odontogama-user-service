@@ -32,6 +32,8 @@ public class DeleteUserUseCaseTest {
 
         User user = User.create(
                 "eduardo@email.com",
+                "paula",
+                "4561",
                 "Senha123!",
                 UserRole.PROFESSIONAL
         );

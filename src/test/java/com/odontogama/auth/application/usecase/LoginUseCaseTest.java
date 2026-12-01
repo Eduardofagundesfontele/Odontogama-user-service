@@ -39,6 +39,8 @@ public class LoginUseCaseTest {
         return User.reconstruct(
                 1L,
                 "dentista@email.com",
+                "Dra. Ana",
+                "CRO-SP 12345",
                 "encoded-password",
                 UserRole.PROFESSIONAL,
                 false,
@@ -50,6 +52,8 @@ public class LoginUseCaseTest {
         return User.reconstruct(
                 1L,
                 "dentista@email.com",
+                "Dra. Ana",
+                "CRO-SP 12345",
                 "encoded-password",
                 UserRole.PROFESSIONAL,
                 true,

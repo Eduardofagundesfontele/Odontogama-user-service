@@ -15,6 +15,8 @@ public interface UserRepository {
 
     Optional<User> findByEmail(String email);
 
+    boolean existsByCro(String cro);
+
     boolean existsByEmail(String email);
 
     void deleteById(Long id);
