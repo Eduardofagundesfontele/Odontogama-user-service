@@ -63,10 +63,10 @@ Errors share one format:
 - **Layers:** `domain`, `application`, `infrastructure`, `presentation`. The domain model doesn't know about JPA or HTTP, so business rules can be tested without Spring.
 - **Stateless JWT:** no server session. The token carries the user id and role, so other services can trust it without calling this one.
 - **Flyway + `ddl-auto=validate`:** schema changes only happen through versioned SQL files. Hibernate checks the tables but never changes them.
+- **First admin on startup:** only an ADMIN can create users, so on startup the service creates an admin from env vars if that email isn't registered yet.
 - **Security errors in the same format:** Spring Security blocks requests before the controller, so a custom `AccessDeniedHandler` writes the 403 body.
 
 ## What I'd improve next
 
-- 401 responses still have no body
 - integration tests for the repository with a real database (Testcontainers)
 - Docker Compose to run the service and the database with one command
